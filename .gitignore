@@ -1,2 +1,4 @@
-.env
+# Kredensial: jangan pernah di-commit
+*.env
 kredensial*.txt
+ 
