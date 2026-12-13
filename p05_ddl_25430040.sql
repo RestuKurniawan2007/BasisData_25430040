@@ -14,7 +14,7 @@ DROP TABLE IF EXISTS petugas;
 DROP TABLE IF EXISTS pasien;
 
 CREATE TABLE pasien (
-  id_pasien             INT          NOT NULL AUTO_INCREMENT,
+  id_pasien             INT(6)          NOT NULL AUTO_INCREMENT,
   no_rm_pasien          VARCHAR(12)  NOT NULL,
   nik_pasien            CHAR(16)     NOT NULL,
   nama_pasien           VARCHAR(100) NOT NULL,
@@ -27,20 +27,20 @@ CREATE TABLE pasien (
 ) ENGINE=InnoDB;
 
 CREATE TABLE petugas (
-  id_petugas     INT          NOT NULL AUTO_INCREMENT,
+  id_petugas     INT(4)          NOT NULL AUTO_INCREMENT,
   nama_petugas   VARCHAR(100) NOT NULL,
   peran_petugas  ENUM('Dokter','Kasir','Apoteker') NOT NULL,
   PRIMARY KEY (id_petugas)
 ) ENGINE=InnoDB;
 
 CREATE TABLE obat (
-  id_obat          INT          NOT NULL AUTO_INCREMENT,
+  id_obat          INT(5)          NOT NULL AUTO_INCREMENT,
   kode_obat        VARCHAR(10)  NOT NULL,
   nama_obat        VARCHAR(100) NOT NULL,
   kategori_obat    VARCHAR(50)  NOT NULL,
-  harga_jual_obat  INT          NOT NULL,
-  stok_obat        SMALLINT     NOT NULL,
-  stok_min_obat    TINYINT      NOT NULL,
+  harga_jual_obat  INT(8)          NOT NULL,
+  stok_obat        SMALLINT(4)     NOT NULL,
+  stok_min_obat    TINYINT(3)      NOT NULL,
   PRIMARY KEY (id_obat),
   UNIQUE KEY uq_obat_kode (kode_obat),
   CONSTRAINT ck_obat_harga    CHECK (harga_jual_obat >= 0),
@@ -49,15 +49,15 @@ CREATE TABLE obat (
 ) ENGINE=InnoDB;
 
 CREATE TABLE kunjungan (
-  id_kunjungan         INT          NOT NULL AUTO_INCREMENT,
+  id_kunjungan         INT(7)          NOT NULL AUTO_INCREMENT,
   no_kunjungan         VARCHAR(18)  NOT NULL,
   tgl_kunjungan        DATETIME     NOT NULL,
-  id_pasien            INT          NOT NULL,
-  id_dokter            INT          NOT NULL,
-  id_kasir             INT          NULL,
+  id_pasien            INT(6)          NOT NULL,
+  id_dokter            INT(4)          NOT NULL,
+  id_kasir             INT(4)          NULL,
   keluhan_kunjungan    TEXT         NOT NULL,
   diagnosis_kunjungan  TEXT         NOT NULL,
-  bayar_kunjungan      INT          NOT NULL,
+  bayar_kunjungan      INT(9)          NOT NULL,
   PRIMARY KEY (id_kunjungan),
   UNIQUE KEY uq_kunjungan_no (no_kunjungan),
   CONSTRAINT ck_kunjungan_bayar CHECK (bayar_kunjungan >= 0),
@@ -70,10 +70,10 @@ CREATE TABLE kunjungan (
 ) ENGINE=InnoDB;
 
 CREATE TABLE detail_tindakan (
-  id_detail_tindakan     INT          NOT NULL AUTO_INCREMENT,
-  id_kunjungan           INT          NOT NULL,
+  id_detail_tindakan     INT(8)          NOT NULL AUTO_INCREMENT,
+  id_kunjungan           INT(7)          NOT NULL,
   nama_detail_tindakan   VARCHAR(100) NOT NULL,
-  biaya_detail_tindakan  INT          NOT NULL,
+  biaya_detail_tindakan  INT(8)          NOT NULL,
   PRIMARY KEY (id_detail_tindakan),
   UNIQUE KEY uq_tindakan_kunjungan_nama (id_kunjungan, nama_detail_tindakan),
   CONSTRAINT ck_tindakan_biaya CHECK (biaya_detail_tindakan >= 0),
@@ -82,11 +82,11 @@ CREATE TABLE detail_tindakan (
 ) ENGINE=InnoDB;
 
 CREATE TABLE detail_resep (
-  id_detail_resep            INT      NOT NULL AUTO_INCREMENT,
-  id_kunjungan               INT      NOT NULL,
-  id_obat                    INT      NOT NULL,
-  qty_detail_resep           TINYINT  NOT NULL,
-  harga_satuan_detail_resep  INT      NOT NULL,
+  id_detail_resep            INT(8)      NOT NULL AUTO_INCREMENT,
+  id_kunjungan               INT(7)      NOT NULL,
+  id_obat                    INT(5)      NOT NULL,
+  qty_detail_resep           TINYINT(2)  NOT NULL,
+  harga_satuan_detail_resep  INT(8)      NOT NULL,
   PRIMARY KEY (id_detail_resep),
   UNIQUE KEY uq_resep_kunjungan_obat (id_kunjungan, id_obat),
   CONSTRAINT ck_resep_qty   CHECK (qty_detail_resep >= 1 AND qty_detail_resep <= 7),

@@ -51,9 +51,9 @@ INSERT INTO detail_tindakan (id_kunjungan, nama_detail_tindakan, biaya_detail_ti
 -- 5. SKENARIO UJI NEGATIF (jalankan satu per satu secara manual, dikomentari
 --    agar eksekusi skrip batch tidak berhenti di tengah jalan)
 -- ============================================================================
--- UJ-K01: Duplikasi NIK pasien -> memicu ERROR 1062
+-- UJ-K01: Duplikasi NIK pasien (sama dengan RM-0147) -> memicu ERROR 1062
 -- INSERT INTO pasien (no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien)
--- VALUES ('RM-9999', '1871011205950001', 'Duplikat NIK', '081200000000', 'Tidak');
+-- VALUES ('RM-9999', '1802011205950001', 'Duplikat NIK', '081200000000', 'Tidak');
 
 -- UJ-K02: Kunjungan dengan id_pasien tidak terdaftar -> memicu ERROR 1452
 -- INSERT INTO kunjungan (no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan)
