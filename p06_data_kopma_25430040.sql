@@ -1,7 +1,3 @@
--- p06_data_kopma_25430040.sql
--- Pertemuan 6 - Data studi kasus Kopma (database kopma_040), dijalankan setelah p05_ddl_kopma_25430040.sql
--- Nama: Restu Kurniawan | NPM: 25430040 | Kelas: B
-
 USE kopma_040;
 
 -- 1. Data induk

@@ -1,7 +1,3 @@
--- p05_ddl_kopma_25430040.sql
--- Pertemuan 5 - Implementasi Desain Fisik studi kasus Kopma (database kopma_040)
--- Nama: Restu Kurniawan | NPM: 25430040 | Kelas: B
-
 CREATE DATABASE IF NOT EXISTS kopma_040
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE kopma_040;

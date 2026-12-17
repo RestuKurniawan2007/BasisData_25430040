@@ -1,70 +1,92 @@
--- p06_dml_25430040.sql
--- Pertemuan 6 - DML proyek Klinik Restu Farma (database klinik_040)
--- Dijalankan setelah p05_ddl_25430040.sql dan p06_data_25430040.sql
--- Nama: Restu Kurniawan | NPM: 25430040 | Kelas: B
+-- =====================================================================
+-- Praktikum Basis Data - Modul 6: DML, Skenario Uji & Latihan E.1/E.2
+-- Nama          : Restu Kurniawan
+-- NPM           : 25430040
+-- Kelas	 : B
+-- Program Studi : S1 Ilmu Komputer, FIKOM - Universitas Muhammadiyah Metro
+-- Sinkron 100% dengan p05_ddl_25430040.sql, p05_ddl_kopma_25430040.sql,
+-- p06_data_25430040.sql, p06_uji_25430040.md & p06_uji_kopma_25430040.md
+-- =====================================================================
 
 USE klinik_040;
 
--- 1. Menambah data master pasien, petugas, dan obat baru (menjadi ID 6, 7, 8)
-INSERT INTO pasien (no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien) VALUES
-('RM-0745', '1802091104970042', 'Gilang Ramadhan', '081284920173', 'Ya'),
-('RM-0861', '1871082506020085', 'Putri Maharani',  '085371904628', 'Tidak');
+-- UJ-K08 (Positif): Kenaikan harga master OB-639 (Cetirizine 10mg)
+-- tidak mengubah harga historis di detail_resep KJ-2611-0642 (AB-05)
+UPDATE obat
+SET harga_jual_obat = 10200
+WHERE kode_obat = 'OB-639';
 
-INSERT INTO petugas (nama_petugas, peran_petugas) VALUES
-('dr. Kartika Sari', 'Dokter'),
-('Budi Santoso',     'Apoteker');
+-- Verifikasi UJ-K08 (harapan: harga_saat_transaksi = 8900, harga_master_sekarang = 10200)
+SELECT k.no_kunjungan, o.kode_obat, o.nama_obat,
+       dr.harga_satuan_detail_resep AS harga_saat_transaksi,
+       o.harga_jual_obat AS harga_master_sekarang
+FROM detail_resep dr
+JOIN kunjungan k ON dr.id_kunjungan = k.id_kunjungan
+JOIN obat o ON dr.id_obat = o.id_obat
+WHERE k.no_kunjungan = 'KJ-2611-0642' AND o.kode_obat = 'OB-639';
 
-INSERT INTO obat (kode_obat, nama_obat, kategori_obat, harga_jual_obat, stok_obat, stok_min_obat) VALUES
-('OB-639', 'Ibuprofen 400mg', 'Analgesik',     8900, 52, 12),
-('OB-754', 'Omeprazole 20mg', 'Antasida',     16400, 34, 10),
-('OB-891', 'Salbutamol 2mg',  'Bronkodilator', 12750,  9, 15);
-
--- 2. Menambah kunjungan baru (tindakan + resep obat; AB-01, AB-03, AB-05)
-INSERT INTO kunjungan (no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan) VALUES
-('KJ-2611-0642', '2026-11-28 09:15:00', 6, 6, 3, 'Nyeri gigi geraham kanan dan bengkak ringan', 'Pulpitis Akut', 85000),
-('KJ-2611-0719', '2026-11-28 11:40:25', 7, 1, 5, 'Pemeriksaan tekanan darah rutin dan surat keterangan sehat', 'Sehat / Kontrol Rutin', 50000);
-
--- Kunjungan 6 memiliki tindakan dan resep; kunjungan 7 tindakan murni tanpa resep (AB-08)
-INSERT INTO detail_tindakan (id_kunjungan, nama_detail_tindakan, biaya_detail_tindakan) VALUES
-(6, 'Pemeriksaan Gigi & Pemberian Antiseptik', 55000),
-(7, 'Pemeriksaan Fisik & Penerbitan Surat Sehat', 45000);
-
-INSERT INTO detail_resep (id_kunjungan, id_obat, qty_detail_resep, harga_satuan_detail_resep) VALUES
-(6, 6, 3, 8900);
-
--- 3. Update harga master obat dan pengurangan stok (AB-02 dan AB-05)
-UPDATE obat SET stok_obat = stok_obat - 3 WHERE kode_obat = 'OB-639';
-UPDATE obat SET harga_jual_obat = 10200 WHERE kode_obat = 'OB-639';
-
--- Daftar obat yang stoknya di bawah batas minimum (AB-07)
+-- UJ-K09 (Positif): Kueri obat stok kritis (AB-07)
+-- Harapan: OB-891 (Salbutamol 2mg, 3 < 10) dan OB-465 (Antasida Doen, 4 < 15)
 SELECT kode_obat, nama_obat, stok_obat, stok_min_obat
 FROM obat
-WHERE stok_obat < stok_min_obat;
+WHERE stok_obat < stok_min_obat
+ORDER BY stok_obat ASC;
 
--- 4. Koreksi data salah input pada detail_tindakan
-DELETE FROM detail_tindakan
-WHERE id_kunjungan = 7 AND nama_detail_tindakan = 'Pemeriksaan Fisik & Penerbitan Surat Sehat';
-INSERT INTO detail_tindakan (id_kunjungan, nama_detail_tindakan, biaya_detail_tindakan) VALUES
-(7, 'Pemeriksaan Kesehatan Umum & Tensi', 45000);
+-- =====================================================================
+-- Uji NEGATIF & Uji GAGAL (sengaja diberi komentar agar install_uts_25430040.sql
+-- berjalan mulus; hapus tanda komentar satu per satu saat demo pengujian)
+-- =====================================================================
 
--- ============================================================================
--- 5. SKENARIO UJI NEGATIF (jalankan satu per satu secara manual, dikomentari
---    agar eksekusi skrip batch tidak berhenti di tengah jalan)
--- ============================================================================
--- UJ-K01: Duplikasi NIK pasien (sama dengan RM-0147) -> memicu ERROR 1062
+-- UJ-K01 (Negatif): Duplikasi NIK -> ERROR 1062 (AB-06, uq_pasien_nik)
 -- INSERT INTO pasien (no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien)
--- VALUES ('RM-9999', '1802011205950001', 'Duplikat NIK', '081200000000', 'Tidak');
+-- VALUES ('RM-9999', '1802011205950001', 'Uji Duplikat', '081200000000', 'Tidak');
 
--- UJ-K02: Kunjungan dengan id_pasien tidak terdaftar -> memicu ERROR 1452
+-- UJ-K02 (Negatif): FK id_pasien tidak ada -> ERROR 1452 (fk_kunjungan_pasien)
 -- INSERT INTO kunjungan (no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan)
--- VALUES ('KJ-2611-9999', '2026-11-28 12:00:00', 999, 1, 3, 'Uji FK', 'Uji FK', 10000);
+-- VALUES ('KJ-2611-9999', '2026-11-28 09:00:00', 999, 1, 4, 'Uji FK', 'Uji FK', 0);
 
--- UJ-K03: Stok obat negatif -> memicu ERROR 4025
--- UPDATE obat SET stok_obat = -5 WHERE kode_obat = 'OB-148';
+-- UJ-K03 (Negatif): Stok obat negatif -> ERROR 4025 (AB-02, ck_obat_stok)
+-- UPDATE obat SET stok_obat = -5 WHERE kode_obat = 'OB-101';
 
--- UJ-K04: Kuantitas resep melebihi batas P + 2 = 7 -> memicu ERROR 4025
+-- UJ-K04 (Negatif): qty_detail_resep > 7 -> ERROR 4025 (ck_resep_qty)
 -- INSERT INTO detail_resep (id_kunjungan, id_obat, qty_detail_resep, harga_satuan_detail_resep)
 -- VALUES (7, 1, 9, 5000);
 
--- UJ-K06: Uji penolakan hapus pasien yang memiliki riwayat kunjungan -> memicu ERROR 1451
+-- UJ-K05 (Negatif): Hapus dokter yang punya kunjungan -> ERROR 1451 (fk_kunjungan_dokter)
+-- DELETE FROM petugas WHERE id_petugas = 1;
+
+-- UJ-K06 (Negatif): Hapus pasien RM-0147 yang punya kunjungan -> ERROR 1451 (fk_kunjungan_pasien)
 -- DELETE FROM pasien WHERE no_rm_pasien = 'RM-0147';
+
+-- UJ-K10 (Negatif): Duplikasi no_kunjungan -> ERROR 1062 (AB-01, uq_kunjungan_no)
+-- INSERT INTO kunjungan (no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan)
+-- VALUES ('KJ-2611-0642', '2026-11-28 10:00:00', 1, 1, 4, 'Uji No Duplikat', 'Uji', 0);
+
+-- UJ-K11 (UJI GAGAL - Utang Desain Modul 14):
+-- Menyisipkan 8 jenis obat berbeda pada satu kunjungan (id_kunjungan = 1 sudah punya OB-101).
+-- AB-03 membatasi maksimal P + 2 = 7 jenis obat per kunjungan, tetapi CHECK hanya
+-- mengecek satu baris (qty 1..7), sehingga baris ke-8 tetap LOLOS tersimpan!
+-- INSERT INTO detail_resep (id_kunjungan, id_obat, qty_detail_resep, harga_satuan_detail_resep) VALUES
+--   (1, 2, 1, 12000), (1, 3, 1, 8000), (1, 4, 1, 6000), (1, 5, 1, 4000),
+--   (1, 6, 1, 10200), (1, 7, 1, 14000), (1, 8, 1, 7500); -- baris ke-8 untuk kunjungan 1!
+-- (Setelah uji, bersihkan baris uji: DELETE FROM detail_resep WHERE id_kunjungan = 1 AND id_obat <> 1;)
+
+-- =====================================================================
+-- Latihan E.1 & E.2 (Kopma - kopma_040)
+-- =====================================================================
+-- Catatan: blok Kopma di bawah sengaja dikomentari agar install_uts_25430040.sql
+-- dapat dijalankan dengan akun dev_040 (hanya berhak atas klinik_040).
+-- Jalankan blok ini secara terpisah menggunakan akun mhs_040!
+--
+-- USE kopma_040;
+-- -- E.1: Arsip anggota nonaktif (kolom: status_aktif_anggota)
+-- CREATE TABLE IF NOT EXISTS anggota_arsip LIKE anggota;
+-- INSERT IGNORE INTO anggota_arsip
+-- SELECT * FROM anggota
+-- WHERE status_aktif_anggota = 'Nonaktif'
+--   AND id_anggota NOT IN (SELECT id_anggota FROM penjualan WHERE id_anggota IS NOT NULL);
+--
+-- -- E.2: Kenaikan harga 5% barang kategori Makanan Ringan, dibulatkan ke ratusan terdekat
+-- UPDATE barang
+-- SET harga_jual_barang = ROUND((harga_jual_barang * 1.05) / 100) * 100
+-- WHERE kategori_barang = 'Makanan Ringan';

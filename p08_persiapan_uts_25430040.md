@@ -3,6 +3,7 @@
 **Nama**         : Restu Kurniawan  
 **NPM**          : 25430040  
 **Kelas**        : B  
+**Program Studi** : S1 Ilmu Komputer, FIKOM — Universitas Muhammadiyah Metro  
 **Proyek**       : Klinik Restu Farma (`klinik_040`)  
 **Parameter** $P$: $P = (40 \bmod 9) + 1 = 5$
 
@@ -21,13 +22,13 @@ Jalankan langkah-langkah berikut secara berurutan di hadapan penguji untuk membu
      ```sql
      SOURCE install_uts_25430040.sql;
      ```
-   * Perlihatkan bahwa seluruh 6 tabel (`pasien`, `petugas`, `obat`, `kunjungan`, `detail_tindakan`, `detail_resep`) terbangun ulang tanpa error dan terisi penuh (7 pasien, 7 petugas, 8 obat, 7 kunjungan, 6 detail tindakan, 6 detail resep).
+   * Perlihatkan bahwa seluruh 6 tabel (`pasien`, `petugas`, `obat`, `kunjungan`, `detail_tindakan`, `detail_resep`) terbangun ulang tanpa error dan terisi penuh (7 petugas, 15 pasien, 10 obat, 50 kunjungan pada 10 tanggal, 69 detail tindakan, 66 detail resep — memenuhi target $10 \times P = 50$).
 
 3. **Tampilkan Diagram Relasi Fisik (Modul 3 & 5):**
    * Buka tab **Designer** di phpMyAdmin pada database `klinik_040` (atau buka `p05_erd_fisik_25430040.png`) untuk memperlihatkan 6 relasi *Foreign Key* beserta perbedaan aturan `ON DELETE RESTRICT` dan `ON DELETE CASCADE`.
 
 4. **Demonstrasi Penolakan Data Tidak Valid / Uji Negatif (Modul 5 & 6):**
-   * Jalankan 1–2 kueri uji negatif secara langsung untuk membuktikan *constraint* aktif:
+   * Jalankan 1–2 kueri uji negatif secara langsung untuk membuktikan *constraint* aktif (serta 1 uji gagal `UJ-K11` untuk utang desain AB-03):
      * **Duplikasi NIK (`ERROR 1062`):**
        ```sql
        INSERT INTO pasien (no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien)
@@ -71,3 +72,11 @@ Jalankan langkah-langkah berikut secara berurutan di hadapan penguji untuk membu
 
 * **Tanya:** *Mengapa relasi `kunjungan` ke `detail_resep` memakai `ON DELETE CASCADE`, sedangkan `obat` ke `detail_resep` memakai `ON DELETE RESTRICT`?*  
   **Jawab:** Jika satu transaksi `kunjungan` dibatalkan/dihapus, rincian resepnya tidak bermakna lagi sehingga ikut terhapus otomatis (`CASCADE`). Sebaliknya, data master `obat` yang sudah pernah diresepkan tidak boleh dihapus sembarangan (`RESTRICT`) agar riwayat medis dan audit stok tidak rusak.
+
+---
+
+## Pembaruan Pra-UTS (Sinkronisasi Paket v2)
+* `p01_lingkungan_25430040.sql`: hak akses `mhs_040` (`kopma_040`) dan `dev_040` (`klinik_040`) sudah dipisahkan ketat sesuai prinsip *least privilege*.
+* `p06_data_25430040.sql`: diperluas menjadi **50 baris `kunjungan`** (`10 × P`, 10 tanggal `2026-11-18` s.d. `2026-11-27`), termasuk **2 kunjungan belum dibayar** (`KJ-2611-0542`, `KJ-2611-0543`, `id_kasir IS NULL`) untuk membuktikan Query #8 `IS NULL`.
+* `p06_uji_25430040.md`: diperluas menjadi **11 skenario uji** (`UJ-K01` s.d. `UJ-K11`), memuat uji negatif `UJ-K10` (duplikat `no_kunjungan`) dan 1 uji **GAGAL** `UJ-K11` (baris jenis obat ke-8 pada satu kunjungan — utang desain AB-03 untuk Modul 14).
+* `p07_kueri_25430040.sql`: seluruh 10 kueri dilengkapi komentar kode KI, pertanyaan, dan hasil yang diharapkan sebelum dijalankan.

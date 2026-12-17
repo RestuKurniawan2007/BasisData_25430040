@@ -1,140 +1,109 @@
-**Dokumen Kebutuhan Data - Koprasi Mahasiswa Sejahtera (Kopma)**
-
-
-
-**1. Latar Belakang dan Aktivitas Organisasi**
-
-
-
-&#x09;Koprasi Mahasiswa Sejahtera (Kopma) bergerak di bidang penjualan kebutuhan kampus seperti alat tulis, makanan ringan, dan minuman. Transaksi selama ini dicatat secara manual menggunakan buku tulis dan spreadsheet, yang sering memicu kendala seperti kesalahan pencatatan stok dan hilangnya riwayat harga. Oleh karena itu, dibutuhkan perancangan basis data operasional yang andal.
-
-
-
-**2. Aktor dan Proses Bisnis**
-
-
-
-|***Kode***|***proses Bisnis***|***Aktor***|***Pemicu***|
-|-|-|-|-|
-|PB-01|Mendaftarkan Anggota Baru|Kasir|Mahasiswa Mengajukan Pendaftaran Keanggotaan|
-|PB-02|Mencatat Transaksi Penjualan|Kasir|Pembeli melakukan pembayaran di kasir|
-|PB-03|Memesan Barang ke Pemasok|Petugas Gudang|Stok barang di bawah batas minimum|
-|PB-04|Menerima Barang Dari Pemasok|Petugas Gudang|Kiriman barang dan faktur tiba di gudang|
-|PB-05|Menyusun Laporan Bulanan|Ketua Koprasi|Memasuki awal bulan periode pelaporan|
-|PB-06|Mengelolola Data Barang dan Pemasok|Petugas Gudang|Ada barang atau pemasok baru, atau data berubah|
-|PB-07|Mengelola Data Petugas|Ketua Koprasi|Petugas baru bergabung atau data petugas berubah|
-
-
-
-
-
-**3. Dokumen Sumber yang Dianalisis**
-
-
-
-* Dokumen			:Nota Penjualan Kopma.
-* Elemen Disimpan		:Nomor Nota, Tanggal dan Waktu Transaksi, Kasir yang Bertugas, Identitas Anggota, serta Rincian Barang, Kuantitas, dan Harga Satuan saat transaksi.
-* Nilai Turunan (Dihitung)	:Subtotal per item, Diskon Anggota, Total Belanja, serta Uang Kembalian.
-
-
-
-**4. Entitas Kandidat dan Atribut Utama**
-
-
-
-1. Anggota		: Nomor Anggota, NPM, Nama, Program Studi, Nomor HP, Status Aktif.
-2. Barang		: Kode Barang, Nama Barang, Kategori, Harga Jual, Stok, Batas Minimum Stok.
-3. Penjualan		: Nomor Nota, Tanggal dan Waktu, ID Petugas, ID Anggota, Jumlah Bayar.
-4. Detail Penjualan	: Nomor Nota, Kode Barang, Kuantitas, Harga Satuan Transaksi.
-5. Petugas		: Kode Petugas, Nama Lengkap, Peran.
-6. Pemasok		: Kode Pemasok, Nama Pemasok, Telepon, Alamat.
-7. Pembelian		: Nomor Faktur, Tanggal Pembelian, ID Pemasok.
-8. Detail Pembelian	: Nomor Faktur, Kode Barang, Kuantitas, Harga Beli.
-
-
-
-**5. Aturan Bisnis (AB)**
-
-
-
-|***Kode***|***Aturan Bisnis***|
-|-|-|
-|AB-01|Setiap nota penjualan wajib memiliki nomor unik dan memuat minimal satu baris rincian barang.|
-|AB-02|Transaksi penjualan diperbolehkan tanpa data anggota. Jika menggunakan keanggotaan, status wajib aktif untuk memperoleh diskon 5%.|
-|AB-03|Persediaan stok barang tidak boleh bernilai negatif. Sistem harus menolak transaksi jika kuantitas melebihi stok yang tersedia.|
-|AB-04|Harga jual pada rincian nota disimpan secara spesifik per baris transaksi dan tidak berubah meskipun harga master barang mengalami kenaikan di kemudian hari.|
-|AB-05|Nomor Pokok Mahasiswa (NPM) anggota bersifat unik dan menjadi salah satu alternatif kunci pencarian data.|
-|AB-06|Pemesanan pembelian barang ke pemasok dipicu otomatis ketika stok fisik kurang dari batas minimum yang ditentukan.|
-
-
-
-
-
-**6. Kebutuhan Informasi (KI)**
-
-
-
-|***Kode***|***Kebutuhan Informasi ( Laporan )***|***Sumber Data Terkait***|
-|-|-|-|
-|KI-01|Rekapitulasi omzet dan jumlah nota per hari maupun per bulan.|Penjualan, Detail Penjualan|
-|KI-02|Laporan 5 barang terlaris berdasarkan kuantitas per bulan.|Barang, Detail penjualan|
-|KI-03|Informasi daftar barang dengan stok di bawah batas minimum.|Barang|
-|KI-04|Daftar 10 anggota dengan total nominal belanja terbesar per bulan.|Penjualan, Detail Penjualan, Anggota|
-
-
-
-
-
-
-
-**7. Matriks CRUD**
-
-
-
-Keterangan		:
-
-
-
-* C (Create)		: Membuat atau menambahkan data.
-* R (Read)		: Membaca atau melihat data.
-* U (Update)		: Memperbarui data.
-* D (Delete)		: Menghapus data.
-
-
-
-|***Proses Bisnis***|***Anggota***|***Barang***|***Penjualan***|***Detail Penjualan***|Petugas|***Pemasok***|***Pembelian***|Detail Pembelian|
-|-|-|-|-|-|-|-|-|-|
-|PB-01— Mendaftarkan Anggota Baru|C, R|-|-|-|-|-|-|-|
-|PB-02—Mencatat Transaksi Penjualan|R|R,U|C|C|R|-|-|-|
-|PB-03-Memesan Barang ke Pemasok|-|R|-|-|R|R|C|C|
-|PB-04— Menerima Barang dari Pemasok|-|U|-|-|R|R|U|R|
-|PB-05— Menyusun Laporan Bulanan|R|R|R|R|-|-|R|R|
-|PB-06-Mengelola DAta Barang dan pemasok|-|C,R,U|-|-|-|C,R,U|-|-|
-|PB-07-Mengelola Data Petugas|-|-|-|-|C,R,U|-|-|-|
-
-
-
-**8. Kamus Data Awal**
-
-
-
-|***Nama Elemen***|***Deskripsi***|***Contoh Nilai***|***Aturan/Batasan***|***Penanggung Jawab***|
-|-|-|-|-|-|
-|No Anggota|Nomer Kartu Anggota|A-0457|Unik, format A- diikuti 4 digit|Ketua|
-|Npm Anggota|Nomer Pokok Mahasiswa|25430040|Unik, 8 digit|Ketua|
-|No Hp Anggota|Nomer Kontak Telepon|081234567890|Data privasi khusus, akses terbatas|Ketua|
-|No Nota|Nomer Nota Transaksi|PJ-2609-0142|Unik untuk setiap nota|Ketua|
-|Harga Satuan|Harga Jual Saat Transaksi|4000|Bilangan minimal 0|Ketua|
-|Stok Barang|Jumalah ketersedian Fisik|35|Bilangan bulat minimal 0|Petugas Gudang|
-
-
-
-
-
-**9. Kebutuhan Non-Fungsional dan Pengelolaan Data**
-
-
-
-* Volume Operasional	: Perkiraan volume transaksi mencapai sekitar 150 nota per hari. Data historis transaksi disimpan sekurang-kurangnya selama 5 tahun.
-* Kebijakan Privasi	: Nomor HP anggota diklasifikasikan sebagai informasi pribadi yang dilindungi dan hanya memiliki hak akses terbatas, yakni hanya dapat diakses oleh Ketua Koprasi.
-
+# Dokumen Kebutuhan Data — Koperasi Mahasiswa Sejahtera (`kopma_040`)
+
+**Nama** : Restu Kurniawan  
+**NPM** : 25430040  
+**Kelas** : B  
+**Program Studi** : S1 Ilmu Komputer, FIKOM — Universitas Muhammadiyah Metro
+
+---
+
+## 1. Latar Belakang dan Aktivitas Organisasi
+**Koperasi Mahasiswa Sejahtera (Kopma)** mengelola penjualan kebutuhan alat tulis, minuman, dan makanan ringan bagi mahasiswa maupun pembeli umum, serta melakukan pengadaan barang dari pemasok. Pencatatan sebelumnya menggunakan spreadsheet terpisah sehingga rawan duplikasi data, salah hitung stok, dan perubahan nilai omzet lama ketika harga barang diperbarui.
+
+## 2. Aktor dan Proses Bisnis (Tabel PB-xx)
+
+| Kode | Proses Bisnis | Aktor Utama | Deskripsi Singkat |
+| :--- | :--- | :--- | :--- |
+| PB-01 | Daftar Anggota | Ketua / Admin | Mendaftarkan mahasiswa menjadi anggota koperasi lengkap dengan `no_anggota` dan `npm_anggota`. |
+| PB-02 | Catat Penjualan | Kasir | Mencatat nota penjualan (anggota aktif atau pembeli umum), rincian barang, dan mengurangi stok. |
+| PB-03 | Pesan ke Pemasok | Petugas Gudang | Membuat faktur pesanan pembelian (`pembelian` berstatus `'Dipesan'`) saat stok di bawah minimum. |
+| PB-04 | Terima Barang | Petugas Gudang | Mengubah status pembelian menjadi `'Diterima'` dan menambah stok `barang`. |
+| PB-05 | Laporan Bulanan | Ketua Koperasi | Menyusun laporan omzet, barang terlaris, stok menipis, dan belanja anggota terbesar. |
+| PB-06 | Kelola Barang & Pemasok | Petugas Gudang / Ketua | Menambah dan memperbarui master data `barang` dan `pemasok` (menutup temuan Titik Analisis 3). |
+| PB-07 | Kelola Petugas & Status Anggota | Ketua Koperasi | Menambah petugas baru serta mengubah `status_aktif_anggota` menjadi `'Aktif'` atau `'Nonaktif'`. |
+
+## 3. Dokumen Sumber yang Dianalisis
+* **Formulir Pendaftaran Anggota:** `no_anggota`, `npm_anggota`, `nama_anggota`, `prodi_anggota`, `no_hp_anggota`, `status_aktif_anggota`.
+* **Daftar Barang & Faktur Pemasok:** `kode_pemasok`, `nama_pemasok`, `telepon_pemasok`, `alamat_pemasok`, `no_faktur_pembelian`, `tgl_pembelian`, `kode_barang`, `qty_detail_pembelian`, `harga_beli_detail_pembelian`.
+* **Nota Penjualan Kopma:** `no_nota_penjualan`, `tgl_penjualan`, kasir (`kode_petugas`), pembeli (`no_anggota`, opsional), baris barang (`kode_barang`, `qty_detail_penjualan`, `harga_satuan_detail_penjualan`), dan uang `bayar_penjualan`. (Subtotal, diskon 5%, dan total dihitung dinamis.)
+
+## 4. Entitas Kandidat dan Elemen Data
+
+| Entitas Kandidat | Elemen Data Utama | Sumber |
+| :--- | :--- | :--- |
+| `anggota` | `id_anggota`, `no_anggota`, `npm_anggota`, `nama_anggota`, `prodi_anggota`, `no_hp_anggota`, `status_aktif_anggota`, `tgl_daftar_anggota` | Formulir pendaftaran |
+| `barang` | `id_barang`, `kode_barang`, `nama_barang`, `kategori_barang`, `harga_jual_barang`, `stok_barang`, `stok_min_barang` | Daftar barang / faktur |
+| `petugas` | `id_petugas`, `kode_petugas`, `nama_petugas`, `peran_petugas` (`Kasir`, `Petugas Gudang`, `Ketua Koperasi`) | Wawancara / SK pengurus |
+| `pemasok` | `id_pemasok`, `kode_pemasok`, `nama_pemasok`, `telepon_pemasok`, `alamat_pemasok` | Faktur pemasok |
+| `penjualan` | `id_penjualan`, `no_nota_penjualan`, `tgl_penjualan`, `id_petugas`, `id_anggota`, `bayar_penjualan` | Nota penjualan |
+| `detail_penjualan` | `id_detail_penjualan`, `id_penjualan`, `id_barang`, `qty_detail_penjualan`, `harga_satuan_detail_penjualan` | Nota penjualan |
+| `pembelian` | `id_pembelian`, `no_faktur_pembelian`, `tgl_pembelian`, `id_pemasok`, `status_pembelian` | Faktur pemasok |
+| `detail_pembelian` | `id_detail_pembelian`, `id_pembelian`, `id_barang`, `qty_detail_pembelian`, `harga_beli_detail_pembelian` | Faktur pemasok |
+
+## 5. Aturan Bisnis (Tabel AB-xx)
+
+| Kode | Aturan Bisnis |
+| :--- | :--- |
+| AB-01 | Setiap nota penjualan memiliki nomor unik (`no_nota_penjualan`) dan minimal satu baris barang. |
+| AB-02 | Penjualan boleh tanpa anggota (pembeli umum, `id_anggota` bernilai `NULL`); jika ada, anggota harus berstatus `'Aktif'` untuk memperoleh diskon 5%. |
+| AB-03 | Stok barang tidak boleh negatif (`stok_barang >= 0`); penjualan ditolak bila `qty_detail_penjualan` melebihi stok tersedia. |
+| AB-04 | Harga jual yang dipakai pada nota disimpan per baris (`harga_satuan_detail_penjualan`) dan tidak berubah meski harga master barang kemudian naik. |
+| AB-05 | `npm_anggota` bersifat unik; pencarian anggota dapat dilakukan lewat `no_anggota` atau `npm_anggota`. |
+| AB-06 | Pesanan pembelian dibuat bila `stok_barang < stok_min_barang`. |
+| **AB-07** *(Latihan E.1)* | **Program Poin Loyalitas:** Setiap kelipatan Rp10.000 belanja anggota aktif bernilai 1 poin; 50 poin dapat ditukar dengan potongan Rp5.000 (dicatat sebagai entitas `riwayat_poin` untuk audit). |
+
+## 6. Kebutuhan Informasi (Tabel KI-xx)
+
+| Kode | Kebutuhan Informasi | Data yang Diperlukan |
+| :--- | :--- | :--- |
+| KI-01 | Omzet dan jumlah nota per hari dan per bulan | `penjualan`, `detail_penjualan` |
+| KI-02 | Lima barang terlaris per bulan berdasarkan qty | `detail_penjualan`, `barang`, `penjualan` |
+| KI-03 | Barang dengan stok di bawah batas minimum | `barang` |
+| KI-04 | Sepuluh anggota dengan belanja terbesar per bulan | `penjualan`, `detail_penjualan`, `anggota` |
+| **KI-05** *(Latihan E.1)* | Saldo dan riwayat perolehan/penukaran poin per anggota aktif | `anggota`, `riwayat_poin`, `penjualan` |
+
+## 7. Matriks CRUD Proses terhadap Entitas
+
+| Proses Bisnis | `anggota` | `barang` | `penjualan` | `detail_penjualan` | `pemasok` | `pembelian` | `detail_pembelian` | `petugas` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| PB-01 Daftar Anggota | C | — | — | — | — | — | — | — |
+| PB-02 Catat Penjualan | R | R, U | C | C | — | — | — | R |
+| PB-03 Pesan ke Pemasok | — | R | — | — | R | C | C | R |
+| PB-04 Terima Barang | — | U | — | — | — | U | R | R |
+| PB-05 Laporan Bulanan | R | R | R | R | R | R | R | R |
+| PB-06 Kelola Barang & Pemasok | — | C, R, U | — | — | C, R, U | — | — | — |
+| PB-07 Kelola Petugas & Status Anggota | U | — | — | — | — | — | — | C, R, U |
+
+*Catatan: untuk perluasan Latihan E.1 (`riwayat_poin`), PB-02 melakukan **C** (tambah poin) / **U** (penukaran saat transaksi), dan PB-05 melakukan **R** (laporan poin).*
+
+## 8. Kamus Data Awal (dengan Penanggung Jawab)
+*Catatan: Kolom bertanda `*` adalah data pribadi yang aksesnya terbatas.*
+
+| Elemen | Arti | Contoh | Aturan | Penanggung Jawab |
+| :--- | :--- | :--- | :--- | :--- |
+| `no_anggota` | Nomor anggota koperasi | `A-0519` | Unik (`uq_anggota_no`) | Ketua Koperasi |
+| `npm_anggota` | NPM anggota (8 karakter) | `25430067` | Unik (`uq_anggota_npm`), `CHAR(8)` (AB-05) | Ketua Koperasi |
+| `no_hp_anggota *` | Nomor HP anggota | `081377219044` | Data pribadi, akses terbatas hanya Ketua | Ketua Koperasi |
+| `status_aktif_anggota` | Status keaktifan anggota | `Aktif` | `ENUM('Aktif','Nonaktif')` (AB-02) | Ketua Koperasi |
+| `kode_barang` | Kode unik barang | `BRG-604` | Unik (`uq_barang_kode`) | Petugas Gudang |
+| `stok_barang` | Jumlah stok tersedia | `36` | Bilangan bulat $\ge 0$ (AB-03) | Petugas Gudang |
+| `stok_min_barang` | Batas stok minimum | `10` | Bilangan bulat $\ge 0$ (AB-06) | Petugas Gudang |
+| `no_nota_penjualan` | Nomor nota penjualan | `PJ-2611-0412` | Unik per nota (AB-01) | Kasir |
+| `harga_satuan_detail_penjualan` | Harga jual saat transaksi | `8500` | Bilangan bulat $\ge 0$ (rupiah, AB-04) | Kasir |
+| `qty_detail_penjualan` | Jumlah unit barang terjual | `2` | Bilangan bulat $\ge 1$ | Kasir |
+| `no_faktur_pembelian` | Nomor faktur pemasok | `FK-2026-8841` | Unik (`uq_pembelian_faktur`) | Petugas Gudang |
+| `harga_beli_detail_pembelian` | Harga beli per unit faktur | `3500` | Bilangan bulat $\ge 0$ | Petugas Gudang |
+
+## 9. Kebutuhan Non-Fungsional Data
+* **Volume & Retensi:** Perkiraan $\pm 150$ nota penjualan/hari; data transaksi disimpan minimal 5 tahun untuk keperluan audit koperasi.
+* **Privasi & Keamanan (UU PDP):** `no_hp_anggota` merupakan data pribadi yang hanya boleh dilihat oleh peran `Ketua Koperasi`, bukan `Kasir` atau publik.
+* **Latihan E.2 (Perbaikan Pernyataan Kabur):**
+  * "Data anggota harus aman" -> "`no_hp_anggota` hanya dapat diakses melalui tampilan khusus peran `Ketua Koperasi`."
+  * "Sistem harus cepat mencari barang" -> "Pencarian barang wajib memanfaatkan indeks unik `kode_barang` atau `no_anggota`/`npm_anggota`."
+  * "Laporan stok harus akurat" -> "Stok barang tidak pernah negatif (`CHECK stok_barang >= 0`) dan selalu disesuaikan dari transaksi riil."
+
+## 10. Isu Kualitas Data yang Diantisipasi
+* Anggota mendaftar ganda dengan NPM sama atau format spasi berbeda (ditangkal `uq_anggota_npm`).
+* Penjualan melebihi stok barang yang masih tersisa (AB-03; perlu transaksi Modul 14).
+* Nota penjualan dibuat tanpa baris `detail_penjualan` (AB-01; perlu transaksi Modul 14).
+* Harga di nota lama berubah jika hanya mengacu ke tabel master `barang` (ditangkal `harga_satuan_detail_penjualan`, AB-04).

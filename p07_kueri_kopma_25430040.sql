@@ -1,6 +1,3 @@
--- p07_kueri_kopma_25430040.sql
--- Pertemuan 7 - Kueri Dasar studi kasus Kopma (database kopma_040)
--- Nama: Restu Kurniawan | NPM: 25430040 | Kelas: B
 USE kopma_040;
 
 -- Proyeksi kolom dan subtotal turunan dihitung saat kueri dijalankan

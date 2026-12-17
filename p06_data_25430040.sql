@@ -1,53 +1,250 @@
--- p06_data_25430040.sql
--- Pertemuan 6 - Data awal proyek Klinik Restu Farma (database klinik_040)
--- Nama: Restu Kurniawan | NPM: 25430040 | Kelas: B
-
+-- =====================================================================
+-- Praktikum Basis Data - Modul 6: Data Awal Klinik Restu Farma (klinik_040)
+-- Nama          : Restu Kurniawan
+-- NPM           : 25430040
+-- Kelas	 : B
+-- Program Studi : S1 Ilmu Komputer, FIKOM - Universitas Muhammadiyah Metro
+-- Parameter P   : P = (40 mod 9) + 1 = 5 -> minimal 10 x P = 50 kunjungan
+-- Ringkasan     : 7 petugas, 15 pasien, 10 obat, 50 kunjungan (10 tanggal),
+--                 69 detail_tindakan, 66 detail_resep
+-- Sinkron 100% dengan p05_ddl_25430040.sql, p06_dml_25430040.sql,
+-- p06_uji_25430040.md, p07_kueri_25430040.sql & install_uts_25430040.sql
+-- =====================================================================
 USE klinik_040;
 
--- 1. Data awal pasien (ID 1 - 5)
-INSERT INTO pasien (no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien) VALUES
-('RM-0147', '1802011205950001', 'Ahmad Fauzi',      '081234567801', 'Ya'),
-('RM-0258', '1802022306980002', 'Siti Aminah',      '081234567802', 'Tidak'),
-('RM-0396', '1802031508920003', 'Bambang Pamungkas','081234567803', 'Ya'),
-('RM-0412', '1802042011000004', 'Dewi Sartika',     '081234567804', 'Tidak'),
-('RM-0678', '1802050503970005', 'Eko Prasetyo',     '081234567805', 'Tidak');
+-- 1. Data Petugas (7 baris: 3 Dokter, 2 Kasir, 2 Apoteker)
+INSERT INTO petugas (id_petugas, nama_petugas, peran_petugas) VALUES
+  (1, 'dr. Budi Santoso', 'Dokter'),
+  (2, 'dr. Siti Aminah', 'Dokter'),
+  (3, 'dr. Hendra Wijaya', 'Dokter'),
+  (4, 'Rina Wulandari', 'Kasir'),
+  (5, 'Sari Puspita', 'Kasir'),
+  (6, 'Dedi Pratama', 'Apoteker'),
+  (7, 'Ayu Lestari', 'Apoteker');
 
--- 2. Data awal petugas (ID 1 - 5: 2 Dokter, 2 Kasir, 1 Apoteker)
-INSERT INTO petugas (nama_petugas, peran_petugas) VALUES
-('dr. Ayu Lestari',   'Dokter'),
-('dr. Hendra Wijaya', 'Dokter'),
-('Rina Marlina',      'Kasir'),
-('Fajar Nugroho',     'Apoteker'),
-('Tia Agustina',      'Kasir');
+-- 2. Data Pasien (15 baris; status_diskon_pasien = 'Ya' berhak diskon 5% sesuai AB-04)
+INSERT INTO pasien (id_pasien, no_rm_pasien, nik_pasien, nama_pasien, no_hp_pasien, status_diskon_pasien) VALUES
+  ( 1, 'RM-0147', '1802011205950001', 'Ahmad Fauzi', '081271000001', 'Ya'),
+  ( 2, 'RM-0215', '1802011205950002', 'Dewi Sartika', '081271000002', 'Tidak'),
+  ( 3, 'RM-0328', '1802011205950003', 'Bima Saputra', '081271000003', 'Ya'),
+  ( 4, 'RM-0412', '1802011205950004', 'Fitri Handayani', '081271000004', 'Tidak'),
+  ( 5, 'RM-0530', '1802011205950005', 'Rizky Pratama', '081271000005', 'Ya'),
+  ( 6, 'RM-0619', '1802011205950006', 'Nadia Kusuma', '081271000006', 'Tidak'),
+  ( 7, 'RM-0745', '1802011205950007', 'Eko Nugroho', '081271000007', 'Tidak'),
+  ( 8, 'RM-0812', '1802011408960008', 'Laila Rahmawati', '081271000008', 'Ya'),
+  ( 9, 'RM-0904', '1802012203980009', 'Fajar Hidayat', '081271000009', 'Tidak'),
+  (10, 'RM-1021', '1802010911970010', 'Sinta Maharani', '081271000010', 'Tidak'),
+  (11, 'RM-1108', '1802011706940011', 'Agus Setiawan', '081271000011', 'Ya'),
+  (12, 'RM-1216', '1802010309990012', 'Putri Wulandari', '081271000012', 'Tidak'),
+  (13, 'RM-1305', '1802012501930013', 'Hendra Gunawan', '081271000013', 'Tidak'),
+  (14, 'RM-1419', '1802011104000014', 'Mega Puspitasari', '081271000014', 'Tidak'),
+  (15, 'RM-1504', '1802013007950015', 'Yoga Saputro', '081271000015', 'Ya');
 
--- 3. Data awal obat (ID 1 - 5; OB-465 stok 6 < stok_min 15 untuk AB-07)
-INSERT INTO obat (kode_obat, nama_obat, kategori_obat, harga_jual_obat, stok_obat, stok_min_obat) VALUES
-('OB-148', 'Paracetamol 500mg',    'Analgesik',   5000,  80, 20),
-('OB-215', 'Amoxicillin 500mg',    'Antibiotik',  12000, 45, 15),
-('OB-330', 'Cetirizine 10mg',      'Antihistamin',7500,  60, 15),
-('OB-465', 'Antasida Doen Tablet', 'Antasida',    4000,  6,  15),
-('OB-582', 'Vitamin C 500mg',      'Suplemen',    6500,  90, 20);
+-- 3. Data Master Obat (10 baris; OB-465 dan OB-891 stok_obat < stok_min_obat untuk AB-07)
+INSERT INTO obat (id_obat, kode_obat, nama_obat, kategori_obat, harga_jual_obat, stok_obat, stok_min_obat) VALUES
+  ( 1, 'OB-101', 'Paracetamol 500mg', 'Analgesik',  5000, 120, 20),
+  ( 2, 'OB-204', 'Amoxicillin 500mg', 'Antibiotik', 12000,  80, 15),
+  ( 3, 'OB-312', 'Ibuprofen 400mg', 'Analgesik',  8000,  60, 15),
+  ( 4, 'OB-465', 'Antasida Doen', 'Antasida',  6000,   4, 15), -- stok kritis (AB-07)
+  ( 5, 'OB-518', 'Vitamin C 500mg', 'Suplemen',  4000, 150, 25),
+  ( 6, 'OB-639', 'Cetirizine 10mg', 'Antihistamin',  8900,  45, 10), -- UJ-K08 (harga naik ke 10200 di p06_dml)
+  ( 7, 'OB-772', 'Omeprazole 20mg', 'Antasida', 14000,  35, 10),
+  ( 8, 'OB-891', 'Salbutamol 2mg', 'Bronkodilator',  7500,   3, 10), -- stok kritis (AB-07)
+  ( 9, 'OB-905', 'Loratadine 10mg', 'Antihistamin',  9500,  55, 10),
+  (10, 'OB-950', 'Oralit Sachet', 'Rehidrasi',  3000,  90, 20);
 
--- 4. Data awal kunjungan (ID 1 - 5)
-INSERT INTO kunjungan (no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan) VALUES
-('KJ-2611-0148', '2026-11-24 08:42:15', 1, 1, 3, 'Demam tinggi sejak 2 hari lalu disertai nyeri tenggorokan', 'Faringitis Akut', 75000),
-('KJ-2611-0273', '2026-11-24 10:17:40', 2, 2, 5, 'Gatal-gatal dan ruam merah setelah makan makanan laut',     'Urtikaria Alergi', 90000),
-('KJ-2611-0394', '2026-11-25 13:05:11', 3, 1, 3, 'Luka robek ringan di telapak tangan dan cek gula darah',    'Vulnus Laceratum & Kontrol Gula', 72000),
-('KJ-2611-0481', '2026-11-26 09:23:50', 4, 2, 5, 'Nyeri ulu hati, perut kembung, dan mual sejak pagi hari',    'Dispepsia Akut', 100000),
-('KJ-2611-0569', '2026-11-27 14:51:08', 5, 1, 3, 'Pusing berputar ringan dan kelelahan pasca kerja lembur',   'Vertigo Ringan', 80000);
+-- 4. Data Kunjungan (50 baris tersebar di 10 tanggal: 2026-11-18 s.d. 2026-11-27)
+--    ID 4 (KJ-2611-0642) untuk UJ-K08; ID 7 (KJ-2611-0719) tanpa resep (AB-08);
+--    ID 49 & 50 (id_kasir = NULL) belum dibayar untuk uji Query #8 IS NULL.
+INSERT INTO kunjungan (id_kunjungan, no_kunjungan, tgl_kunjungan, id_pasien, id_dokter, id_kasir, keluhan_kunjungan, diagnosis_kunjungan, bayar_kunjungan) VALUES
+  ( 1, 'KJ-2611-0601', '2026-11-24 08:30:00',  1, 1,    4, 'Demam dan pusing 2 hari', 'Febris ringan',  75000),
+  ( 2, 'KJ-2611-0615', '2026-11-24 10:15:00',  2, 2,    4, 'Batuk dan pilek', 'ISPA ringan',  65000),
+  ( 3, 'KJ-2611-0628', '2026-11-25 09:00:00',  3, 1,    5, 'Nyeri lambung dan mual', 'Gastritis akut',  80000),
+  ( 4, 'KJ-2611-0642', '2026-11-25 14:20:00',  4, 2,    5, 'Gatal-gatal alergi ringan', 'Dermatitis alergi',  72000), -- UJ-K08
+  ( 5, 'KJ-2611-0680', '2026-11-26 09:45:00',  1, 3,    4, 'Kontrol demam', 'Pemulihan membaik',  55000),
+  ( 6, 'KJ-2611-0705', '2026-11-26 13:10:00',  5, 1,    5, 'Nyeri sendi dan lemas', 'Myalgia',  90000),
+  ( 7, 'KJ-2611-0719', '2026-11-27 10:00:00',  6, 3,    4, 'Konsultasi kesehatan rutin', 'Kondisi sehat',  45000), -- AB-08 (tanpa resep)
+  ( 8, 'KJ-2611-0501', '2026-11-18 08:15:00', 10, 3,    4, 'Demam naik turun 3 hari', 'Febris observasi',  55000),
+  ( 9, 'KJ-2611-0502', '2026-11-18 09:30:00', 13, 2,    5, 'Batuk berdahak dan tenggorokan', 'ISPA akut',  85000),
+  (10, 'KJ-2611-0503', '2026-11-18 10:45:00',  1, 1,    4, 'Nyeri ulu hati setelah makan', 'Dispepsia',  55000),
+  (11, 'KJ-2611-0504', '2026-11-18 13:15:00',  4, 3,    5, 'Pusing berputar dan lemas', 'Vertigo ringan',  70000),
+  (12, 'KJ-2611-0505', '2026-11-18 14:40:00',  7, 2,    4, 'Ruam merah dan gatal lengan', 'Urtikaria ringan',  55000),
+  (13, 'KJ-2611-0506', '2026-11-18 16:10:00', 10, 1,    5, 'Luka lecet lutut kanan', 'Vulnus excoriatum',  95000),
+  (14, 'KJ-2611-0507', '2026-11-19 08:15:00', 14, 3,    4, 'Diare cair 4 kali sejak pagi', 'Gastroenteritis akut',  55000),
+  (15, 'KJ-2611-0508', '2026-11-19 09:30:00',  2, 2,    5, 'Sesak napas ringan saat malam', 'Asma bronkial ringan',  75000),
+  (16, 'KJ-2611-0509', '2026-11-19 10:45:00',  5, 1,    4, 'Kontrol tekanan darah bulanan', 'Hipertensi terkontrol',  55000),
+  (17, 'KJ-2611-0510', '2026-11-19 13:15:00',  8, 3,    5, 'Nyeri otot bahu dan punggung', 'Myalgia akut',  50000),
+  (18, 'KJ-2611-0511', '2026-11-19 14:40:00', 11, 2,    4, 'Sakit kepala sebelah berdenyut', 'Migrain ringan',  55000),
+  (19, 'KJ-2611-0512', '2026-11-19 16:10:00', 14, 1,    5, 'Mual muntah dan perut kembung', 'Gastritis kronis',  80000),
+  (20, 'KJ-2611-0513', '2026-11-20 08:15:00',  3, 3,    4, 'Cek kesehatan dan surat sehat', 'Kondisi sehat',  45000),
+  (21, 'KJ-2611-0514', '2026-11-20 09:30:00',  6, 2,    5, 'Flu berat disertai nyeri badan', 'Influenza',  60000),
+  (22, 'KJ-2611-0515', '2026-11-20 10:45:00',  9, 1,    4, 'Pemeriksaan kolesterol & asam urat', 'Skrining metabolik',  90000),
+  (23, 'KJ-2611-0516', '2026-11-20 13:15:00', 12, 3,    5, 'Demam naik turun 3 hari', 'Febris observasi',  55000),
+  (24, 'KJ-2611-0517', '2026-11-20 14:40:00', 15, 2,    4, 'Batuk berdahak dan tenggorokan', 'ISPA akut',  80000),
+  (25, 'KJ-2611-0518', '2026-11-20 16:10:00',  3, 1,    5, 'Nyeri ulu hati setelah makan', 'Dispepsia',  55000),
+  (26, 'KJ-2611-0519', '2026-11-21 08:15:00',  7, 3,    4, 'Pusing berputar dan lemas', 'Vertigo ringan',  70000),
+  (27, 'KJ-2611-0520', '2026-11-21 09:30:00', 10, 2,    5, 'Ruam merah dan gatal lengan', 'Urtikaria ringan',  55000),
+  (28, 'KJ-2611-0521', '2026-11-21 10:45:00', 13, 1,    4, 'Luka lecet lutut kanan', 'Vulnus excoriatum',  95000),
+  (29, 'KJ-2611-0522', '2026-11-21 13:15:00',  1, 3,    5, 'Diare cair 4 kali sejak pagi', 'Gastroenteritis akut',  50000),
+  (30, 'KJ-2611-0523', '2026-11-21 14:40:00',  4, 2,    4, 'Sesak napas ringan saat malam', 'Asma bronkial ringan',  75000),
+  (31, 'KJ-2611-0524', '2026-11-21 16:10:00',  7, 1,    5, 'Kontrol tekanan darah bulanan', 'Hipertensi terkontrol',  55000),
+  (32, 'KJ-2611-0525', '2026-11-22 08:15:00', 11, 3,    4, 'Nyeri otot bahu dan punggung', 'Myalgia akut',  50000),
+  (33, 'KJ-2611-0526', '2026-11-22 09:30:00', 14, 2,    5, 'Sakit kepala sebelah berdenyut', 'Migrain ringan',  55000),
+  (34, 'KJ-2611-0527', '2026-11-22 10:45:00',  2, 1,    4, 'Mual muntah dan perut kembung', 'Gastritis kronis',  80000),
+  (35, 'KJ-2611-0528', '2026-11-22 13:15:00',  5, 3,    5, 'Cek kesehatan dan surat sehat', 'Kondisi sehat',  45000),
+  (36, 'KJ-2611-0529', '2026-11-22 14:40:00',  8, 2,    4, 'Flu berat disertai nyeri badan', 'Influenza',  55000),
+  (37, 'KJ-2611-0530', '2026-11-22 16:10:00', 11, 1,    5, 'Pemeriksaan kolesterol & asam urat', 'Skrining metabolik',  85000),
+  (38, 'KJ-2611-0531', '2026-11-23 08:15:00', 15, 3,    4, 'Demam naik turun 3 hari', 'Febris observasi',  55000),
+  (39, 'KJ-2611-0532', '2026-11-23 09:30:00',  3, 2,    5, 'Batuk berdahak dan tenggorokan', 'ISPA akut',  80000),
+  (40, 'KJ-2611-0533', '2026-11-23 10:45:00',  6, 1,    4, 'Nyeri ulu hati setelah makan', 'Dispepsia',  55000),
+  (41, 'KJ-2611-0534', '2026-11-23 13:15:00',  9, 3,    5, 'Pusing berputar dan lemas', 'Vertigo ringan',  70000),
+  (42, 'KJ-2611-0535', '2026-11-23 14:40:00', 12, 2,    4, 'Ruam merah dan gatal lengan', 'Urtikaria ringan',  55000),
+  (43, 'KJ-2611-0536', '2026-11-23 16:10:00', 15, 1,    5, 'Luka lecet lutut kanan', 'Vulnus excoriatum',  95000),
+  (44, 'KJ-2611-0537', '2026-11-27 08:15:00',  4, 3,    4, 'Diare cair 4 kali sejak pagi', 'Gastroenteritis akut',  55000),
+  (45, 'KJ-2611-0538', '2026-11-27 09:30:00',  7, 2,    5, 'Sesak napas ringan saat malam', 'Asma bronkial ringan',  75000),
+  (46, 'KJ-2611-0539', '2026-11-27 10:45:00', 10, 1,    4, 'Kontrol tekanan darah bulanan', 'Hipertensi terkontrol',  55000),
+  (47, 'KJ-2611-0540', '2026-11-27 13:15:00', 13, 3,    5, 'Nyeri otot bahu dan punggung', 'Myalgia akut',  55000),
+  (48, 'KJ-2611-0541', '2026-11-27 14:40:00',  1, 2,    4, 'Sakit kepala sebelah berdenyut', 'Migrain ringan',  55000),
+  (49, 'KJ-2611-0542', '2026-11-27 16:10:00', 10, 1, NULL, 'Demam tinggi dan batuk', 'ISPA observasi',      0), -- belum dibayar (IS NULL)
+  (50, 'KJ-2611-0543', '2026-11-27 17:20:00', 14, 3, NULL, 'Konsultasi lanjutan lambung', 'Dispepsia membaik',      0); -- belum dibayar (IS NULL)
 
--- 5. Data awal detail_tindakan (ID 1 - 5)
-INSERT INTO detail_tindakan (id_kunjungan, nama_detail_tindakan, biaya_detail_tindakan) VALUES
-(1, 'Pemeriksaan Umum & Konsultasi Dokter', 50000),
-(2, 'Pemeriksaan Kulit & Konsultasi Alergi', 55000),
-(3, 'Perawatan Luka Ringan & Cek Gula Darah', 60000),
-(4, 'Pemeriksaan Saluran Cerna & Konsultasi', 50000),
-(5, 'Pemeriksaan Saraf Dasar & Tekanan Darah', 50000);
+-- 5. Data Detail Tindakan (69 baris)
+INSERT INTO detail_tindakan (id_detail_tindakan, id_kunjungan, nama_detail_tindakan, biaya_detail_tindakan) VALUES
+  ( 1,  1, 'Pemeriksaan Umum', 35000),
+  ( 2,  2, 'Pemeriksaan Umum', 35000),
+  ( 3,  3, 'Pemeriksaan Umum', 35000),
+  ( 4,  4, 'Pemeriksaan Kulit', 45000),
+  ( 5,  5, 'Pemeriksaan Lanjutan', 30000),
+  ( 6,  6, 'Pemeriksaan Umum', 35000),
+  ( 7,  7, 'Pemeriksaan Rutin', 45000),
+  ( 8,  8, 'Pemeriksaan Umum', 35000),
+  ( 9,  9, 'Pemeriksaan Umum', 35000),
+  (10,  9, 'Nebulisasi', 30000),
+  (11, 10, 'Pemeriksaan Umum', 35000),
+  (12, 11, 'Pemeriksaan Umum', 35000),
+  (13, 11, 'Cek Tensi & Gula', 25000),
+  (14, 12, 'Pemeriksaan Kulit', 45000),
+  (15, 13, 'Pemeriksaan Umum', 35000),
+  (16, 13, 'Perawatan Luka', 40000),
+  (17, 14, 'Pemeriksaan Umum', 35000),
+  (18, 15, 'Pemeriksaan Umum', 35000),
+  (19, 15, 'Nebulisasi', 30000),
+  (20, 16, 'Pemeriksaan Rutin', 30000),
+  (21, 16, 'Cek Tensi & Gula', 25000),
+  (22, 17, 'Pemeriksaan Umum', 35000),
+  (23, 18, 'Pemeriksaan Umum', 35000),
+  (24, 19, 'Pemeriksaan Umum', 35000),
+  (25, 19, 'Cek Tensi & Gula', 25000),
+  (26, 20, 'Pemeriksaan Rutin', 45000),
+  (27, 21, 'Pemeriksaan Umum', 35000),
+  (28, 22, 'Pemeriksaan Rutin', 30000),
+  (29, 22, 'Cek Lab Sederhana', 50000),
+  (30, 23, 'Pemeriksaan Umum', 35000),
+  (31, 24, 'Pemeriksaan Umum', 35000),
+  (32, 24, 'Nebulisasi', 30000),
+  (33, 25, 'Pemeriksaan Umum', 35000),
+  (34, 26, 'Pemeriksaan Umum', 35000),
+  (35, 26, 'Cek Tensi & Gula', 25000),
+  (36, 27, 'Pemeriksaan Kulit', 45000),
+  (37, 28, 'Pemeriksaan Umum', 35000),
+  (38, 28, 'Perawatan Luka', 40000),
+  (39, 29, 'Pemeriksaan Umum', 35000),
+  (40, 30, 'Pemeriksaan Umum', 35000),
+  (41, 30, 'Nebulisasi', 30000),
+  (42, 31, 'Pemeriksaan Rutin', 30000),
+  (43, 31, 'Cek Tensi & Gula', 25000),
+  (44, 32, 'Pemeriksaan Umum', 35000),
+  (45, 33, 'Pemeriksaan Umum', 35000),
+  (46, 34, 'Pemeriksaan Umum', 35000),
+  (47, 34, 'Cek Tensi & Gula', 25000),
+  (48, 35, 'Pemeriksaan Rutin', 45000),
+  (49, 36, 'Pemeriksaan Umum', 35000),
+  (50, 37, 'Pemeriksaan Rutin', 30000),
+  (51, 37, 'Cek Lab Sederhana', 50000),
+  (52, 38, 'Pemeriksaan Umum', 35000),
+  (53, 39, 'Pemeriksaan Umum', 35000),
+  (54, 39, 'Nebulisasi', 30000),
+  (55, 40, 'Pemeriksaan Umum', 35000),
+  (56, 41, 'Pemeriksaan Umum', 35000),
+  (57, 41, 'Cek Tensi & Gula', 25000),
+  (58, 42, 'Pemeriksaan Kulit', 45000),
+  (59, 43, 'Pemeriksaan Umum', 35000),
+  (60, 43, 'Perawatan Luka', 40000),
+  (61, 44, 'Pemeriksaan Umum', 35000),
+  (62, 45, 'Pemeriksaan Umum', 35000),
+  (63, 45, 'Nebulisasi', 30000),
+  (64, 46, 'Pemeriksaan Rutin', 30000),
+  (65, 46, 'Cek Tensi & Gula', 25000),
+  (66, 47, 'Pemeriksaan Umum', 35000),
+  (67, 48, 'Pemeriksaan Umum', 35000),
+  (68, 49, 'Pemeriksaan Umum', 35000),
+  (69, 50, 'Pemeriksaan Lanjutan', 30000);
 
--- 6. Data awal detail_resep (ID 1 - 5)
-INSERT INTO detail_resep (id_kunjungan, id_obat, qty_detail_resep, harga_satuan_detail_resep) VALUES
-(1, 1, 2, 5000),
-(1, 2, 1, 12000),
-(2, 3, 4, 7500),
-(4, 4, 5, 4000),
-(5, 5, 4, 6500);
+-- 6. Data Detail Resep (66 baris; harga disalin saat transaksi AB-05)
+INSERT INTO detail_resep (id_detail_resep, id_kunjungan, id_obat, qty_detail_resep, harga_satuan_detail_resep) VALUES
+  ( 1,  1,  1, 2,  5000),
+  ( 2,  2,  2, 1, 12000),
+  ( 3,  3,  4, 2,  6000),
+  ( 4,  4,  6, 1,  8900), -- OB-639 harga saat transaksi 8900 (UJ-K08)
+  ( 5,  5,  5, 3,  4000),
+  ( 6,  6,  3, 2,  8000),
+  ( 7,  8,  1, 2,  5000),
+  ( 8,  8,  5, 2,  4000),
+  ( 9,  9,  2, 1, 12000),
+  (10,  9,  1, 1,  5000),
+  (11, 10,  7, 1, 14000),
+  (12, 10,  4, 1,  6000),
+  (13, 11,  5, 2,  4000),
+  (14, 12,  9, 1,  9500),
+  (15, 13,  2, 1, 12000),
+  (16, 13,  3, 1,  8000),
+  (17, 14, 10, 4,  3000),
+  (18, 14,  5, 1,  4000),
+  (19, 15,  8, 1,  7500),
+  (20, 17,  3, 2,  8000),
+  (21, 18,  1, 2,  5000),
+  (22, 18,  3, 1,  8000),
+  (23, 19,  7, 1, 14000),
+  (24, 19, 10, 2,  3000),
+  (25, 21,  1, 2,  5000),
+  (26, 21,  5, 3,  4000),
+  (27, 22,  5, 2,  4000),
+  (28, 23,  1, 2,  5000),
+  (29, 23,  5, 2,  4000),
+  (30, 24,  2, 1, 12000),
+  (31, 24,  1, 1,  5000),
+  (32, 25,  7, 1, 14000),
+  (33, 25,  4, 1,  6000),
+  (34, 26,  5, 2,  4000),
+  (35, 27,  9, 1,  9500),
+  (36, 28,  2, 1, 12000),
+  (37, 28,  3, 1,  8000),
+  (38, 29, 10, 4,  3000),
+  (39, 29,  5, 1,  4000),
+  (40, 30,  8, 1,  7500),
+  (41, 32,  3, 2,  8000),
+  (42, 33,  1, 2,  5000),
+  (43, 33,  3, 1,  8000),
+  (44, 34,  7, 1, 14000),
+  (45, 34, 10, 2,  3000),
+  (46, 36,  1, 2,  5000),
+  (47, 36,  5, 3,  4000),
+  (48, 37,  5, 2,  4000),
+  (49, 38,  1, 2,  5000),
+  (50, 38,  5, 2,  4000),
+  (51, 39,  2, 1, 12000),
+  (52, 39,  1, 1,  5000),
+  (53, 40,  7, 1, 14000),
+  (54, 40,  4, 1,  6000),
+  (55, 41,  5, 2,  4000),
+  (56, 42,  9, 1,  9500),
+  (57, 43,  2, 1, 12000),
+  (58, 43,  3, 1,  8000),
+  (59, 44, 10, 4,  3000),
+  (60, 44,  5, 1,  4000),
+  (61, 45,  8, 1,  7500),
+  (62, 47,  3, 2,  8000),
+  (63, 48,  1, 2,  5000),
+  (64, 48,  3, 1,  8000),
+  (65, 49,  1, 2,  5000),
+  (66, 50,  4, 1,  6000);
