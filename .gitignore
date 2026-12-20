@@ -1,3 +1,0 @@
-# File lingkungan dan kredensial - jangan di-commit ke Git
-*.env
-kredensial*.txt
