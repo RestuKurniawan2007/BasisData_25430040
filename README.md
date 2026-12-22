@@ -1,7 +1,7 @@
 Praktikum Basis Data - Klinik Restu Farma (RF)
 
 Nama	: Restu Kurniawan
-NIM	: 25430040
+NPM	: 25430040
 Kelas	: B
 
 Identitas Proyek
