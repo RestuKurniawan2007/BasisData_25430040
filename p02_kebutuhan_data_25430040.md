@@ -26,11 +26,11 @@ Klinik Restu Farma (fiktif) adalah klinik umum: pemeriksaan dan konsultasi dokte
 |-|-|-|-|
 |PB-01|Mendaftarkan pasien|Pendaftaran|Pasien baru datang|
 |PB-02|Mencatat kunjungan dan antrean|Pendaftaran|Pasien berobat|
-|PB-03|Memeriksa, mendiagnosis, menindak, meresepkan|Dokter/ bidn|Pasien dipanggil|
+|PB-03|Memeriksa, mendiagnosis, menindak, meresepkan|Dokter/ bidan|Pasien dipanggil|
 |PB-04|Memeriksa laboratorium|Petugas lab|Permintaan dokter|
 |PB-05|Menyerahkan Obat|Apoteker|Resep diterima|
 |PB-06|Mencatat pembayaran|Kasir|Layanan selesai|
-|PB-07|Menerima obat dari pemasok|Apoteker|Obat dating dengan faktur|
+|PB-07|Menerima obat dari pemasok|Apoteker|Obat datang dengan faktur|
 |PB-08|Mengelola data pegawai, layanan, obat, pemasok|Admin|Data baru/ berubah|
 |PB-09|Menyusun laporan bulanan|Pimpinan|Awal bulan|
 
@@ -47,12 +47,12 @@ Kuitansi dan lembar kunjungan fiktif:
 
 |***Isian***|***Entitas***|***Status***|
 |-|-|-|
-|No. RM, nama, umur|PAsiaen|RM dan nama disimpan; umur dihitung dari tanggal lahir<br />|
+|No. RM, nama, umur|Pasiaen|RM dan nama disimpan; umur dihitung dari tanggal lahir<br />|
 |No. kunjungan, tanggal, keluhan, diagnosis, dokter|Kunjungan|Disimpan|
 |Layanan, jumlah, tarif saat itu|Tindakan|Disimpan|
-|Hasil gula darah|Hasil Lab|DIsimpan|
+|Hasil gula darah|Hasil Lab|Disimpan|
 |Obat, qty, harga saat itu|Detail resep|Disimpan|
-|No. kuitansi, kasir, diskon, bayar|Pembayaran|Disimpan (diskon dibekuakan saat transaksi )|
+|No. kuitansi, kasir, diskon, bayar|Pembayaran|Disimpan (diskon dibekukan saat transaksi )|
 |Jumlah, total, kembali|-|Turunan|
 
 
@@ -87,15 +87,16 @@ Kuitansi dan lembar kunjungan fiktif:
 |-|-|
 |AB-01|Satu pasien memiliki tepat satu nomor rekam medis yang unik.|
 |AB-02|Setiap kunjungan milik satu pasien dan ditangani satu dokter/bidan.|
-|AB-03|atu resep memuat 1 sampai 7 jenis obat (P + 2).|
+|AB-03|Satu resep memuat 1 sampai 7 jenis obat (P + 2).|
 |AB-04|Pasien berusia ≥ 60 tahun mendapat diskon 5% (P) dari biaya layanan, bukan obat.|
-|AB-05|Stok obat tidak boleh negatif; penyerahan ditolak bila qty melebihi stok.|
+|AB-05|Stok obat tidak boleh negatif; penyerahan ditolak bila qty melebihi stok|
 |AB-06|Obat yang sudah kedaluwarsa tidak boleh diserahkan.|
 |AB-07|Tarif layanan dan harga obat disimpan per transaksi.|
 |AB-08|Diagnosis hanya boleh diisi atau diubah oleh dokter/bidan yang menangani.|
 |AB-09|Hasil lab hanya ada untuk tindakan berjenis laboratorium.|
 |AB-10|Satu kunjungan memiliki paling banyak satu pembayaran lunas.|
 |AB-11|Obat dengan stok di bawah batas minimum masuk daftar pesan ulang.|
+|AB-12|Satu kunjungan memiliki paling banyak satu resep.|
 
 
 
@@ -142,30 +143,30 @@ Semua entitas memiliki C. Data medis dan transaksi tidak dihapus (tanpa D) demi 
 
 
 
-|***Elemen***|***Arti***|***COntoh***|***Aturan***|***Penanggung jawab***|
+|***Elemen***|***Arti***|***Contoh***|***Aturan***|***Penanggung jawab***|
 |-|-|-|-|-|
-|no\_rm|Nomor rekam medis|RM-000123|Unik, RM-6 digit|Pendaftaran|
-|nik\_pasien|NIK|(16 igit)|Pribadi, unik bila ada|Pendaftaran|
+|no\_rm\_pasien|Nomor rekam medis|RM-000123|Unik, RM-6 digit|Pendaftaran|
+|nik\_pasien|NIK|(16 digit)|Pribadi, unik bila ada|Pendaftaran|
 |nama\_pasien|Nama|Siti A.|Wajib|Pendaftaran|
-|tgl\_lahir\_pasien|Tanggal lahir|1965-03-10|Tidak di masa depan|Pendaftaran|
-|jk\_pasien|Jenis kelamin|p|L/P|Pendaftaran|
+|tgl\_lahir\_pasien|Tanggal lahir|1964-03-10|Tidak di masa depan|Pendaftaran|
+|jk\_pasien|Jenis kelamin|P|L/P|Pendaftaran|
 |no\_hp\_pasien|Nomer HP|0812xxxxxxx|Pribadi|Pendaftaran|
-|alergi\_pasien|Riwayt alergi|Amoksilin|Sensitif|Dokter|
+|alergi\_pasien|Riwayat alergi|Amoksilin|Sensitif|Dokter|
 |kode\_layanan|Kode layanan|L01|Unik|Admin|
 |tarif\_layanan|Tarif berlaku|40000|Bulat ≥ 0|Pimpinan|
 |no\_kunjungan|Nomer kunjungan|Kj-2612-0093|Unik|Pendaftaran|
 |waktu\_kunjungan|Tanggal-jam|2026-12-21, 09:20|Wajib|Pendaftaran|
-|keluhan|Keluhan|batuk, sesak|Sensitif|Dokter|
+|keluhan\_kunjungan|Keluhan|batuk, sesak|Sensitif|Dokter|
 |kode\_diagnosis|kode ICD-10|J20.9|Sensitif (AB-08)|Dokter|
 |tarif\_saat\_tindakan|Tarif dibekukan|40000|Bulat ≥ 0|Admin/kasir|
 |nilai\_hasil\_lab|Hasil tes|110|Disertai satuan|Petugas lab|
 |no\_resep|Nomer resep|R-2612-0051|Unik|Apoteker|
 |qty\_detail\_resep|Jumlah obat|10|Bulat > 0, ≤ stok|Apoteker|
-|harga\_saat\_resep|Harga dibekukan|500|Bulat ≥ 0|APoteker|
-|stoK\_obat|Stok|200|Bulat ≥ 0|Apoteker|
-|tgl\_kadaluarsa|Kadaluarsa|2028-05-31|Wajib per penerima|Apoteker|
-|no\_kuitansi|Nomer kuitanasi|KW-2612-040-0017|Unik|Kasir|
-|diskon\_bayar|Nilai diskno|5500|AB-04|Kasir|
+|harga\_saat\_detail\_resep|Harga dibekukan|500|Bulat ≥ 0|Apoteker|
+|stok\_obat|Stok|200|Bulat ≥ 0|Apoteker|
+|tgl\_kedaluwarsa\_detail\_penerimaan|Kadaluwarsa|2028-05-31|Wajib per penerimaan|Apoteker|
+|no\_kuitansi|Nomer kuitansi|KW-2612-040-0017|Unik|Kasir|
+|diskon\_pembayaran|Nilai diskon|5500|AB-04|Kasir|
 
 
 
@@ -194,7 +195,7 @@ Pengembang (dev\_040) hanya memakai data fiktif selama praktikum.
 |***Data***|***Boleh diakses***|
 |-|-|
 |identitas dan kontak|Pendaftaran, dokter/bidan|
-|Ketentuan, diagnosis, elergi|Dokter/bidan yang menangani (apoteker: alergi saja)|
+|Keluhan, diagnosis, alergi|Dokter/bidan yang menangani (apoteker: alergi saja)|
 |Hasil lab|Dokter, petugas lab|
 |Resep|Dokter, apoteker|
 |Pembayaran|Kasir, pimpinan (tanpa diagnosis)|

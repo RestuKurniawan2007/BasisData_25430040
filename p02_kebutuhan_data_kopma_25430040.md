@@ -60,13 +60,13 @@ Nota penjualan PJ-2609-0142 (24-09-2026 10:15, kasir Rina/K03, anggota A-0457).
 
 |***Entitas***|***Elemen data utama***|***Sumber***|
 |-|-|-|
-|Anggota|no anggota, NPM, nama, prodi, no HP, status aktif|Formulir pendaftaran|
+|Anggota|no anggota, NPM, nama, prodi, no HP, status aktif, tanggal daftar|Formulir pendaftaran|
 |Barang|kode, nama, kategori, harga jual, stok, batas minimum|Daftar barang, faktur|
 |Penjualan|no nota, tanggal-jam, kasir, anggota (opsional), bayar|Nota|
 |Detail penjualan|no nota, barang, qty, harga saat transaksi|Nota|
 |Petugas|kode, nama, peran|Wawancara|
 |Pemasok|kode, nama, telepon, alamat|Faktur|
-|Pembelian dan detail|no faktur, tanggal, pemasok, barang, qty, harga beli|Faktur|
+|Pembelian dan detail|no faktur, tanggal, pemasok, petugas penerima, status, barang, qty, harga beli|Faktur|
 
 
 
@@ -82,6 +82,7 @@ Nota penjualan PJ-2609-0142 (24-09-2026 10:15, kasir Rina/K03, anggota A-0457).
 |AB-04|Harga jual disimpan per baris nota dan tidak ikut berubah.|
 |AB-05|NPM anggota unik; pencarian lewat nomor anggota atau NPM.|
 |AB-06|Pesanan pembelian dibuat bila stok kurang dari batas minimum.|
+|AB-11|Setiap pembelian yang diterima mencatat petugas gudang yang menerima barang.|
 
 
 
@@ -122,13 +123,13 @@ Nota penjualan PJ-2609-0142 (24-09-2026 10:15, kasir Rina/K03, anggota A-0457).
 |-|-|-|-|-|
 |no\_anggota|Nomer anggota|A-0457|Unik, A-4 digit|Ketua|
 |npm\_anggota|NPM|25430040|Unik, 8-10 digit|Ketua|
-|no\_hp\_anggota|Nomer Hp|08123456789|Pribadi, akses terbatas|Ketua|
+|no\_hp\_anggota|Nomor HP|08123456789|Pribadi, akses terbatas|Ketua|
 |status\_anggota|Status|aktif|aktif/nonaktif|Ketua|
-|no\_nota\_penjualan|Nomer nota|PJ-2609-0142|Unik|Kasir|
-|harga\_satuan\_detail\_penjualan|HArga saat transaksi|4000|Bulat ≥ 0|Kasir|
+|no\_nota\_penjualan|Nomor nota|PJ-2609-0142|Unik|Kasir|
+|harga\_satuan\_detail\_penjualan|Harga saat transaksi|4000|Bulat ≥ 0|Kasir|
 |qty\_detail\_penjualan|Jumlah dibeli|3|Bulat > 0, ≤ stok|Kasir|
 |stok\_barang|Stok tersedia|35|Bulat ≥ 0|Petugas gudang|
-|batas\_minimum\_barang|Batas pesan ulang|10|Bulat ≥ 0|Petugas gudang|
+|stok\_min\_barang|Batas pesan ulang|10|Bulat ≥ 0|Petugas gudang|
 |no\_faktur\_pembelian|No faktur|F-001|Unik per pemasok|Petugas gudang|
 
 
